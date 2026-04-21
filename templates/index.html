@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Order System Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: transparent;
+  --surface: rgba(255,255,255,0.12);
+  --surface-2: rgba(255,255,255,0.07);
+  --surface-hover: rgba(255,255,255,0.18);
+  --border: rgba(255,255,255,0.2);
+  --border-strong: rgba(255,255,255,0.35);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255,255,255,0.75);
+  --text-tertiary: rgba(255,255,255,0.45);
+  --accent: #34d399;
+  --accent-dark: #059669;
+  --accent-light: rgba(52,211,153,0.18);
+  --accent-hover: #6ee7b7;
+  --success: #34d399;
+  --success-bg: rgba(52,211,153,0.15);
+  --danger: #fca5a5;
+  --danger-bg: rgba(252,165,165,0.15);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.15);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.2);
+  --shadow-lg: 0 24px 56px rgba(0,0,0,0.35);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 25%, #0d9488 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 10%, #065f46 0%, transparent 40%),
+    radial-gradient(ellipse at 60% 80%, #0f766e 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 85%, #134e4a 0%, transparent 40%),
+    #042f2e;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 24px;
+  color: var(--text-primary);
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 60%, rgba(52,211,153,0.12) 0%, transparent 40%),
+    radial-gradient(circle at 75% 35%, rgba(16,185,129,0.1) 0%, transparent 35%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body > * { position: relative; z-index: 1; }
+
+/* TOPBAR */
+.topbar {
+  width: 100%;
+  max-width: 1180px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  animation: fadeDown 0.4s ease both;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, #34d399, #059669);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: #042f2e; font-weight: 700; font-size: 14px;
+  letter-spacing: -0.5px;
+  box-shadow: 0 2px 10px rgba(52,211,153,0.35);
+}
+
+.logo-text {
+  font-size: 15px; font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+
+.topbar-right {
+  display: flex; align-items: center; gap: 8px;
+}
+
+.badge {
+  font-size: 11px; font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(52,211,153,0.15);
+  color: #6ee7b7;
+  border: 1px solid rgba(52,211,153,0.25);
+  letter-spacing: 0.02em;
+}
+
+/* MAIN WRAPPER */
+.wrapper {
+  width: 100%;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 16px;
+  animation: fadeUp 0.5s ease 0.1s both;
+}
+
+/* PANELS */
+.panel {
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,0.05);
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.1px;
+}
+
+.panel-subtitle {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.panel-body {
+  padding: 16px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* COUNT CHIP */
+.count-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.1);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+/* PRODUCT CARD */
+.product-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  position: relative;
+}
+
+.product-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.product-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  box-shadow: 0 0 0 2px rgba(52,211,153,0.25);
+}
+
+.product-card.selected::after {
+  content: '✓';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px; height: 20px;
+  background: var(--accent);
+  color: #042f2e;
+  border-radius: 50%;
+  font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+
+.product-card img {
+  width: 52px; height: 52px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.product-info { flex: 1; min-width: 0; }
+
+.product-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-id {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+.product-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.product-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.stock-pill {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.stock-pill.ok { background: rgba(52,211,153,0.2); color: #6ee7b7; }
+.stock-pill.low { background: rgba(251,191,36,0.2); color: #fcd34d; }
+
+/* RIGHT PANEL SPLIT */
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ORDER FORM */
+.form-group { margin-bottom: 14px; }
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(52,211,153,0.15);
+  background: rgba(255,255,255,0.12);
+}
+
+input[readonly] {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+input[readonly]:focus {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+input::placeholder { color: var(--text-tertiary); }
+
+button {
+  width: 100%;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: linear-gradient(135deg, #34d399, #059669);
+  color: #042f2e;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
+  box-shadow: 0 2px 12px rgba(52,211,153,0.4);
+}
+
+button:hover {
+  opacity: 0.9;
+  box-shadow: 0 4px 20px rgba(52,211,153,0.5);
+}
+
+button:active { transform: scale(0.98); }
+
+/* ORDER HISTORY */
+.order-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeUp 0.3s ease both;
+}
+
+.order-card:last-child { margin-bottom: 0; }
+
+.order-left { display: flex; flex-direction: column; gap: 2px; }
+
+.order-pid {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.order-qty {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.order-amount {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,10,0.55);
+  backdrop-filter: blur(4px);
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.modal.open { display: flex; }
+
+.receipt-card {
+  background: rgba(4,47,46,0.75);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(52,211,153,0.3);
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(52,211,153,0.1);
+  width: 340px;
+  padding: 0;
+  overflow: hidden;
+  animation: scaleIn 0.2s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+.receipt-header {
+  background: linear-gradient(135deg, rgba(52,211,153,0.3), rgba(5,150,105,0.4));
+  border-bottom: 1px solid rgba(52,211,153,0.2);
+  padding: 24px 24px 20px;
+  color: white;
+  text-align: center;
+}
+
+.receipt-header-icon {
+  font-size: 28px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.receipt-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.receipt-subtitle {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.receipt-body {
+  padding: 20px 24px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  font-size: 13px;
+}
+
+.receipt-row:last-child { border-bottom: none; }
+
+.receipt-key { color: rgba(255,255,255,0.6); }
+
+.receipt-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.receipt-total .receipt-key { font-weight: 600; color: rgba(255,255,255,0.9); }
+.receipt-total .receipt-val { font-size: 15px; color: var(--accent); }
+
+.receipt-footer { padding: 0 24px 24px; }
+
+.receipt-footer button {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  box-shadow: none;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.receipt-footer button:hover {
+  background: rgba(255,255,255,0.18);
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* SCROLLBAR */
+.panel-body::-webkit-scrollbar { width: 4px; }
+.panel-body::-webkit-scrollbar-track { background: transparent; }
+.panel-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0 16px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">OS</div>
+    <span class="logo-text">OrderSystem</span>
+  </div>
+  <div class="topbar-right">
+    <span class="badge">Dashboard</span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="wrapper">
+
+  <!-- LEFT: PRODUCTS -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Products</div>
+        <div class="panel-subtitle">Select a product to place an order</div>
+      </div>
+      <div class="count-chip" id="stockCount">—</div>
+    </div>
+    <div class="panel-body" id="productList">
+      <div class="empty-state">Loading products…</div>
+    </div>
+  </div>
+
+  <!-- RIGHT COL -->
+  <div class="right-col">
+
+    <!-- PLACE ORDER -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Place Order</div>
+          <div class="panel-subtitle">Review and submit</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label class="form-label">Product ID</label>
+          <input id="productId" placeholder="Select a product →" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quantity</label>
+          <input id="quantity" type="number" placeholder="Enter quantity" min="1">
+        </div>
+        <button onclick="placeOrder()">Submit Order →</button>
+      </div>
+    </div>
+
+    <!-- ORDER HISTORY -->
+    <div class="panel" style="flex:1;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Order History</div>
+          <div class="panel-subtitle">Recent transactions</div>
+        </div>
+        <div class="count-chip" id="orderCount">0</div>
+      </div>
+      <div class="panel-body" id="orderHistory">
+        <div class="empty-state">No orders yet.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div id="receiptModal" class="modal">
+  <div class="receipt-card">
+    <div class="receipt-header">
+      <span class="receipt-header-icon">🧾</span>
+      <div class="receipt-title">Order Confirmed</div>
+      <div class="receipt-subtitle">Your order has been placed</div>
+    </div>
+    <div class="receipt-body">
+      <div class="receipt-row">
+        <span class="receipt-key">Product</span>
+        <span class="receipt-val" id="rProduct">—</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-key">Quantity</span>
+        <span class="receipt-val" id="rQty">—</span>
+      </div>
+      <div class="receipt-row receipt-total">
+        <span class="receipt-key">Total</span>
+        <span class="receipt-val" id="rTotal">—</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-key">Payment</span>
+        <span class="receipt-val" id="rPayment">—</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-key">Remaining Stock</span>
+        <span class="receipt-val" id="rStock">—</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-key">Date</span>
+        <span class="receipt-val" id="rDate">—</span>
+      </div>
+    </div>
+    <div class="receipt-footer">
+      <button onclick="closeModal()">Close Receipt</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPLACE ONLY THE SCRIPT BELOW -->
+<script>
+const productImages = {
+  "1": "/static/images/laptop.webp",
+  "2": "/static/images/mouse.jpg",
+  "3": "/static/images/keyboard.webp",
+  "4": "/static/images/headset.jpg",
+  "5": "/static/images/monitor.webp"
+};
+
+let showAllOrders = false;
+
+function money(value){
+  return "PHP " + Number(value || 0).toFixed(2);
+}
+
+function formatDate(value){
+  if (!value) {
+    return "N/A";
+  }
+
+  return new Date(value).toLocaleString();
+}
+
+// ✅ FIXED: JSON instead of XML
+function loadProducts(){
+  fetch('/products')
+  .then(r => r.json())   // ✅ FIX: JSON not XML
+  .then(data => {
+
+    let html = "";
+    let count = 0;
+
+    for (let p of data) {
+
+      let id = p.id;
+      let name = p.name;
+      let price = p.price;
+      let stock = p.stock;
+
+      let img = productImages[id] || "https://via.placeholder.com/60";
+
+      let stockClass = stock > 10 ? "ok" : "low";
+      let stockLabel = stock > 10 ? "In stock" : "Low stock";
+
+      count++;
+
+      html += `
+      <div class="product-card" onclick="selectProduct('${id}', this)">
+        <img src="${img}" onerror="this.src='https://via.placeholder.com/60'">
+        <div class="product-info">
+          <div class="product-name">${name}</div>
+          <div class="product-id">${id}</div>
+        </div>
+        <div class="product-meta">
+          <span class="product-price">₱${price}</span>
+          <span class="stock-pill ${stockClass}">
+            ${stockLabel} · ${stock}
+          </span>
+        </div>
+      </div>`;
+    }
+
+    document.getElementById("productList").innerHTML =
+      html || '<div class="empty-state">No products found.</div>';
+
+    document.getElementById("stockCount").textContent = count + " items";
+  })
+  .catch(err => {
+    console.log("Error loading products:", err);
+  });
+}
+
+function selectProduct(id, el){
+  document.getElementById("productId").value = id;
+
+  document.querySelectorAll(".product-card")
+    .forEach(c => c.classList.remove("selected"));
+
+  el.classList.add("selected");
+}
+
+// ✅ FIXED: JSON orders
+function loadOrders(){
+  fetch('/orders')
+  .then(r => r.json())
+  .then(data => {
+    let html = "";
+    let count = data.length;
+
+    let visibleOrders = showAllOrders ? data : data.slice(-5);
+
+    visibleOrders.reverse().forEach(o => {
+      html += `
+      <div class="order-card">
+        <div class="order-left">
+          <span class="order-pid">Order #${o.id}</span>
+          <span class="order-qty">${o.customer_name}</span>
+        </div>
+        <span class="order-amount">₱${o.total}</span>
+      </div>`;
+    });
+
+    if (count > 5) {
+      html += `
+      <div style="text-align:center; margin-top:10px;">
+        <button onclick="toggleOrders()" style="width:auto; padding:6px 12px;">
+          ${showAllOrders ? "Show Less" : "Show All"}
+        </button>
+      </div>`;
+    }
+
+    document.getElementById("orderHistory").innerHTML =
+      html || '<div class="empty-state">No orders yet.</div>';
+
+    document.getElementById("orderCount").textContent = count;
+  });
+}
+
+function toggleOrders(){
+  showAllOrders = !showAllOrders;
+  loadOrders();
+}
+
+// ✅ FIXED: JSON POST + correct endpoint
+function placeOrder(){
+  let id = document.getElementById("productId").value;
+  let qty = parseInt(document.getElementById("quantity").value);
+
+  if (!id || !qty || qty <= 0) {
+    alert("Select a product and enter a valid quantity.");
+    return;
+  }
+
+  fetch('/create_order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      customer_name: "Walk-in Customer",
+      items: [
+        {
+          product_id: parseInt(id),
+          quantity: qty
+        }
+      ]
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+
+    if (data.error) {
+      alert("Order Failed: " + data.error);
+      return;
+    }
+
+    // show modal
+    document.getElementById("receiptModal").classList.add("open");
+
+    document.getElementById("rProduct").innerText = id;
+    document.getElementById("rQty").innerText = qty + " unit" + (qty > 1 ? "s" : "");
+    document.getElementById("rTotal").innerText = "₱" + (data.total || "0");
+    document.getElementById("rPayment").innerText = "Paid";
+    document.getElementById("rStock").innerText = "Updated";
+    document.getElementById("rDate").innerText = new Date().toLocaleString();
+
+    document.getElementById("quantity").value = "";
+
+    loadProducts();
+    loadOrders();
+  });
+}
+
+function closeModal(){
+  document.getElementById("receiptModal").classList.remove("open");
+}
+
+function loadProducts() {
+  fetch('/products')
+  .then(r => r.json())
+  .then(data => {
+    let html = "";
+    let count = 0;
+
+    for (let p of data) {
+      let id = p.id;
+      let name = p.name;
+      let price = p.price;
+      let stock = p.stock;
+      let img = productImages[id] || "https://via.placeholder.com/60";
+      let stockClass = stock > 10 ? "ok" : "low";
+      let stockLabel = stock > 10 ? "In stock" : "Low stock";
+
+      count++;
+
+      html += `
+      <div class="product-card" onclick="selectProduct('${id}', this)">
+        <img src="${img}" onerror="this.src='https://via.placeholder.com/60'">
+        <div class="product-info">
+          <div class="product-name">${name}</div>
+          <div class="product-id">Product #${id}</div>
+        </div>
+        <div class="product-meta">
+          <span class="product-price">${money(price)}</span>
+          <span class="stock-pill ${stockClass}">
+            ${stockLabel} · ${stock}
+          </span>
+        </div>
+      </div>`;
+    }
+
+    document.getElementById("productList").innerHTML =
+      html || '<div class="empty-state">No products found.</div>';
+
+    document.getElementById("stockCount").textContent = count + " items";
+  })
+  .catch(err => {
+    console.log("Error loading products:", err);
+    document.getElementById("productList").innerHTML =
+      '<div class="empty-state">Failed to load products.</div>';
+  });
+}
+
+function loadOrders() {
+  fetch('/orders')
+  .then(r => r.json())
+  .then(data => {
+    let html = "";
+    let count = data.length;
+    let visibleOrders = showAllOrders ? data : data.slice(0, 5);
+
+    visibleOrders.forEach(o => {
+      html += `
+      <div class="order-card">
+        <div class="order-left">
+          <span class="order-pid">Receipt #${o.id} · Order #${o.order_id}</span>
+          <span class="order-qty">${o.product_name} · Qty ${o.quantity}</span>
+          <span class="order-qty">Stock left: ${o.remaining_stock} · ${o.payment_status}</span>
+          <span class="order-qty">${formatDate(o.created_at)}</span>
+        </div>
+        <span class="order-amount">${money(o.total)}</span>
+      </div>`;
+    });
+
+    if (count > 5) {
+      html += `
+      <div style="text-align:center; margin-top:10px;">
+        <button onclick="toggleOrders()" style="width:auto; padding:6px 12px;">
+          ${showAllOrders ? "Show Less" : "Show All"}
+        </button>
+      </div>`;
+    }
+
+    document.getElementById("orderHistory").innerHTML =
+      html || '<div class="empty-state">No orders yet.</div>';
+
+    document.getElementById("orderCount").textContent = count;
+  })
+  .catch(err => {
+    console.log("Error loading orders:", err);
+    document.getElementById("orderHistory").innerHTML =
+      '<div class="empty-state">Failed to load order history.</div>';
+  });
+}
+
+function placeOrder() {
+  let id = document.getElementById("productId").value;
+  let qty = parseInt(document.getElementById("quantity").value);
+
+  if (!id || !qty || qty <= 0) {
+    alert("Select a product and enter a valid quantity.");
+    return;
+  }
+
+  fetch('/create_order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      customer_name: "Walk-in Customer",
+      items: [
+        {
+          product_id: parseInt(id),
+          quantity: qty
+        }
+      ]
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) {
+      alert("Order Failed: " + data.error);
+      return;
+    }
+
+    const receipt = data.receipt;
+
+    document.getElementById("receiptModal").classList.add("open");
+    document.getElementById("rProduct").innerText =
+      `${receipt.product_name} (#${receipt.product_id})`;
+    document.getElementById("rQty").innerText =
+      receipt.quantity + " unit" + (receipt.quantity > 1 ? "s" : "");
+    document.getElementById("rTotal").innerText = money(receipt.total);
+    document.getElementById("rPayment").innerText = receipt.payment_status;
+    document.getElementById("rStock").innerText = receipt.remaining_stock;
+    document.getElementById("rDate").innerText = formatDate(receipt.created_at);
+
+    document.getElementById("quantity").value = "";
+
+    loadProducts();
+    loadOrders();
+  })
+  .catch(err => {
+    console.log("Error creating order:", err);
+    alert("Order Failed. Please try again.");
+  });
+}
+
+window.onload = () => {
+  loadProducts();
+  loadOrders();
+};
+</script>
+
+</body>
+</html>
